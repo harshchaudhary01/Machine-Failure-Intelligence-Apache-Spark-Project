@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machina | Machine Failure Intelligence</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<!-- Chart.js from a CDN. If you are offline, see README ("Offline charts"). -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>window.Chart || document.write('<script src="/static/vendor/chart.umd.min.js"><\/script>')</script>
+</head>
+<body>
+<div class="layout">
+
+<!-- ============ Sidebar ============ -->
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">⌁</div><div><div class="brand-name">machina</div><div class="brand-caption">Machine failure intelligence</div></div></div>
+  <div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" id="nav">
+      <a href="#overview" data-section="overview"><span class="nav-icon">▦</span>Overview</a>
+      <a href="#predict" data-section="predict"><span class="nav-icon">⌁</span>Predict condition</a>
+      <a href="#analytics" data-section="analytics"><span class="nav-icon">◔</span>Sensor analytics</a>
+      <a href="#whatif" data-section="whatif"><span class="nav-icon">⇄</span>What-if simulator</a>
+      <a href="#history" data-section="history"><span class="nav-icon">≡</span>Prediction history</a>
+      <a href="#performance" data-section="performance"><span class="nav-icon">◎</span>Model performance</a>
+      <a href="#batch" data-section="batch"><span class="nav-icon">⇪</span>Batch prediction</a>
+    </nav>
+  </div>
+  <div class="sidebar-bottom"><div class="info-box"><div class="info-title">Built for learning</div><p>A compact machine-learning project powered by Apache Spark and the AI4I 2020 dataset.</p></div></div>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div class="breadcrumb">Workspace&nbsp; / &nbsp;<strong id="crumb">Overview</strong></div>
+  <div class="status-pill"><span class="status-dot" id="status-dot"></span><span id="status-text">Checking model…</span></div>
+</div>
+
+<!-- ============ 1. Overview ============ -->
+<section class="page" id="overview">
+  <div class="heading-row"><div><div class="eyebrow">Machine intelligence</div><h1>Machine health overview</h1>
+    <p class="subtitle">Enter machine sensor readings, get a failure prediction from a trained PySpark model, and explore the data behind it.</p></div>
+    <div class="dataset-tag">◈ &nbsp; UCI AI4I 2020 dataset</div></div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-top"><span>Predictions made</span><span class="stat-icon">Σ</span></div><div class="stat-value" id="ov-total">–</div><div class="stat-note">Saved in this application (not dataset rows)</div></div>
+    <div class="stat-card"><div class="stat-top"><span>Failure predictions</span><span class="stat-icon red">!</span></div><div class="stat-value" id="ov-failure">–</div><div class="stat-note">From saved prediction history</div></div>
+    <div class="stat-card"><div class="stat-top"><span>No-failure predictions</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="ov-nofailure">–</div><div class="stat-note">From saved prediction history</div></div>
+    <div class="stat-card"><div class="stat-top"><span>Model type</span><span class="stat-icon">◉</span></div><div class="stat-value small" id="ov-model">–</div><div class="stat-note">Binary failure classification</div></div>
+    <div class="stat-card"><div class="stat-top"><span>Model status</span><span class="stat-icon">✳</span></div><div class="stat-value small" id="ov-status">–</div><div class="stat-note" id="ov-status-note">&nbsp;</div></div>
+  </div>
+
+  <div class="content-grid">
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Quick actions</h2><p class="panel-description">Jump straight to the main tools.</p></div></div>
+      <div class="panel-body"><div class="button-row">
+        <a class="btn primary" href="#predict">Predict machine condition →</a>
+        <a class="btn" href="#analytics">Open sensor analytics</a>
+        <a class="btn" href="#whatif">Try the what-if simulator</a>
+      </div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">How it works</h2><p class="panel-description">From sensor values to a predicted class.</p></div></div>
+      <div class="panel-body"><div class="feature-list">
+        <div class="feature"><div class="feature-icon">01</div><div><strong>Input validation</strong><p>Readings are checked to be present, numeric and physically possible.</p></div></div>
+        <div class="feature"><div class="feature-icon">02</div><div><strong>Saved PySpark pipeline</strong><p>Machine type is indexed and the six inputs are assembled into a feature vector.</p></div></div>
+        <div class="feature"><div class="feature-icon">03</div><div><strong>Logistic Regression</strong><p>Returns Failure / No Failure and an estimated failure probability.</p></div></div>
+      </div>
+      <p class="disclaimer">Educational demonstration using a synthetic benchmark dataset. Results are estimates and must not be the sole basis for industrial safety decisions.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ 2. Predict ============ -->
+<section class="page" id="predict">
+  <div class="heading-row"><div><div class="eyebrow">Prediction</div><h1>Predict machine condition</h1>
+    <p class="subtitle">Enter the six readings, or start from a sample preset and edit it. Every prediction is calculated by the saved model.</p></div></div>
+  <div class="content-grid">
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Machine readings</h2><p class="panel-description">Sample presets are calculated from the dataset (median and percentile values), not from model results.</p></div><span class="step-tag">6 INPUTS</span></div>
+      <div class="panel-body">
+        <div class="preset-row" id="preset-row"></div>
+        <div id="predict-error" class="notice error hidden"></div>
+        <form id="predict-form" novalidate>
+          <div class="form-grid" id="predict-fields"></div>
+          <button class="submit-btn" type="submit" id="predict-btn">Analyze machine condition <span>→</span></button>
+        </form>
+      </div></div>
+
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Result</h2><p class="panel-description">Model output for the readings entered.</p></div></div>
+      <div class="panel-body" id="result-area">
+        <div class="empty-state"><div class="empty-icon">⌁</div><h3>No prediction yet</h3><p>Submit the form to see the predicted class and failure probability.</p></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ============ 3. Sensor analytics ============ -->
+<section class="page" id="analytics">
+  <div class="heading-row"><div><div class="eyebrow">Analytics</div><h1>Sensor analytics</h1>
+    <p class="subtitle">Dataset-level charts from the 10,000-row AI4I dataset. The highlighted bar and the marker cards show where <strong>your last prediction input</strong> falls. This is not live machine telemetry.</p></div></div>
+
+  <div class="panel section-gap"><div class="panel-header"><div><h2 class="panel-title">Your last prediction input</h2><p class="panel-description">Position of each reading inside the dataset's min–max range.</p></div><span class="step-tag">CURRENT INPUT</span></div>
+    <div class="panel-body"><div id="current-input" class="gauge-grid"></div></div></div>
+
+  <div class="chart-grid">
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph A: Failure distribution</h2><p class="panel-description">Dataset-level analysis: failure labels in the original dataset (not prediction history).</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-distribution"></canvas></div><div class="chart-note" id="note-distribution"></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph E: Rotational speed vs torque</h2><p class="panel-description">Dataset records: failures vs non-failures. Correlation does not prove causation.</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-scatter"></canvas></div><div class="chart-note" id="note-scatter"></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph B1: Air vs process temperature</h2><p class="panel-description">Same dataset sample, both axes in kelvin.</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-temps"></canvas></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph B2: Rotational speed distribution</h2><p class="panel-description">Number of dataset records per rpm range.</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-hist-rpm"></canvas></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph B3: Torque distribution</h2><p class="panel-description">Number of dataset records per torque range.</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-hist-torque"></canvas></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph B4: Tool wear distribution</h2><p class="panel-description">Number of dataset records per tool-wear range.</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-hist-wear"></canvas></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Air temperature distribution</h2><p class="panel-description">Number of dataset records per temperature range (K).</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-hist-air"></canvas></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Process temperature distribution</h2><p class="panel-description">Number of dataset records per temperature range (K).</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-hist-process"></canvas></div></div></div>
+  </div>
+</section>
+
+<!-- ============ 4. What-if ============ -->
+<section class="page" id="whatif">
+  <div class="heading-row"><div><div class="eyebrow">Simulator</div><h1>What-if simulator</h1>
+    <p class="subtitle">Change one or more readings and compare the saved model's output. These are <strong>hypothetical scenarios</strong>: a changed prediction does not mean that real machinery would fail. Simulations are not saved to history.</p></div></div>
+  <div id="sim-error" class="notice error hidden"></div>
+  <div class="content-grid even">
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Original readings</h2><p class="panel-description">The baseline scenario.</p></div><span class="step-tag">BASELINE</span></div><div class="panel-body"><div class="form-grid" id="sim-original-fields"></div></div></div>
+    <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Modified readings</h2><p class="panel-description">Hypothetical scenario: edit any value.</p></div><span class="step-tag">HYPOTHETICAL</span></div><div class="panel-body"><div class="form-grid" id="sim-modified-fields"></div></div></div>
+  </div>
+  <div class="button-row section-gap"><button class="btn primary" id="sim-run">Run Simulation</button><button class="btn" id="sim-copy" type="button">Copy original into modified</button><button class="btn" id="sim-preset" type="button">Load typical example</button></div>
+  <div id="sim-result"></div>
+</section>
+
+<!-- ============ 5. History ============ -->
+<section class="page" id="history">
+  <div class="heading-row"><div><div class="eyebrow">Records</div><h1>Prediction history</h1>
+    <p class="subtitle">Predictions made through this application, saved in a local SQLite database. Failed or invalid requests are never saved.</p></div></div>
+  <div class="panel section-gap"><div class="panel-header"><div><h2 class="panel-title">Graph F: Prediction activity over time</h2><p class="panel-description">Failure and no-failure predictions from the saved history (times in UTC).</p></div></div><div class="panel-body"><div class="chart-box short"><canvas id="chart-history"></canvas></div><div id="history-chart-empty" class="empty-state hidden"><div class="empty-icon">≡</div><h3>No predictions saved yet</h3><p>Make a prediction and it will appear here.</p></div></div></div>
+  <div class="panel"><div class="panel-header"><div><h2 class="panel-title">History table</h2><p class="panel-description" id="history-count">&nbsp;</p></div></div>
+    <div class="panel-body">
+      <div class="toolbar">
+        <input type="search" id="history-search" placeholder="Search id, time, type, class…">
+        <select id="history-filter"><option value="">All classes</option><option value="Failure">Failure</option><option value="No Failure">No Failure</option></select>
+        <select id="history-sort"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
+        <a class="btn" href="/api/history/export.csv" id="export-all">Export CSV</a>
+        <a class="btn" href="/api/history/export.csv?latest=1" id="export-latest">Export latest</a>
+        <button class="btn danger" id="history-clear" type="button">Clear history</button>
+      </div>
+      <div id="history-error" class="notice error hidden"></div>
+      <div class="table-wrap"><table id="history-table"><thead><tr><th>ID</th><th>Time</th><th>Type</th><th>Air (K)</th><th>Process (K)</th><th>Speed (rpm)</th><th>Torque (Nm)</th><th>Wear (min)</th><th>Prediction</th><th>Failure prob.</th></tr></thead><tbody></tbody></table></div>
+      <div id="history-empty" class="empty-state hidden"><div class="empty-icon">≡</div><h3>Nothing to show</h3><p>No saved predictions match. Make a prediction first, or change the search or filter.</p></div>
+      <div class="pager"><button class="btn" id="page-prev" type="button">← Previous</button><span id="page-info"></span><button class="btn" id="page-next" type="button">Next →</button></div>
+    </div></div>
+</section>
+
+<!-- ============ 6. Model performance ============ -->
+<section class="page" id="performance">
+  <div class="heading-row"><div><div class="eyebrow">Evaluation</div><h1>Model performance</h1>
+    <p class="subtitle">Offline results on a held-out 30% test split (random seed 42), calculated when the model was trained. They describe the model on the dataset, not any single prediction.</p></div></div>
+  <div id="perf-empty" class="notice hidden"></div>
+  <div id="perf-content" class="hidden">
+    <div class="stats four"><div class="stat-card"><div class="stat-top"><span>Accuracy</span></div><div class="stat-value" id="m-accuracy">–</div><div class="stat-note" id="m-baseline"></div></div>
+      <div class="stat-card"><div class="stat-top"><span>Precision (failure)</span></div><div class="stat-value" id="m-precision">–</div><div class="stat-note">Of predicted failures, how many were real</div></div>
+      <div class="stat-card"><div class="stat-top"><span>Recall (failure)</span></div><div class="stat-value" id="m-recall">–</div><div class="stat-note">Of real failures, how many were caught</div></div>
+      <div class="stat-card"><div class="stat-top"><span>F1-score (failure)</span></div><div class="stat-value" id="m-f1">–</div><div class="stat-note" id="m-records"></div></div></div>
+    <div class="chart-grid">
+      <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph C: Test-set metrics</h2><p class="panel-description">Positive class = machine failure (label 1).</p></div></div><div class="panel-body"><div class="chart-box"><canvas id="chart-metrics"></canvas></div></div></div>
+      <div class="panel"><div class="panel-header"><div><h2 class="panel-title">Graph D: Confusion matrix</h2><p class="panel-description">Held-out test predictions: counts of records.</p></div></div><div class="panel-body"><div id="confusion"></div></div></div>
+    </div>
+    <div class="panel section-gap"><div class="panel-header"><div><h2 class="panel-title">How to read these results</h2></div></div><div class="panel-body prose" id="perf-explain"></div></div>
+  </div>
+</section>
+
+<!-- ============ 7. Batch ============ -->
+<section class="page" id="batch">
+  <div class="heading-row"><div><div class="eyebrow">Optional</div><h1>Batch prediction</h1>
+    <p class="subtitle">Upload a CSV with several machines. The saved model is reused (no retraining). Batch results are shown here and are not added to the prediction history.</p></div></div>
+  <div class="panel"><div class="panel-body">
+    <p class="panel-description">Required columns (same names as the dataset): <code>Type</code>, <code>Air temperature [K]</code>, <code>Process temperature [K]</code>, <code>Rotational speed [rpm]</code>, <code>Torque [Nm]</code>, <code>Tool wear [min]</code>. Maximum 2 MB and 1000 rows. Extra columns are ignored.</p>
+    <div class="toolbar"><input type="file" id="batch-file" accept=".csv"><button class="btn primary" id="batch-run" type="button">Run batch prediction</button><button class="btn hidden" id="batch-download" type="button">Download results CSV</button></div>
+    <div id="batch-error" class="notice error hidden"></div>
+    <div id="batch-summary" class="chart-note"></div>
+    <div class="table-wrap"><table id="batch-table" class="hidden"><thead><tr><th>Line</th><th>Type</th><th>Air (K)</th><th>Process (K)</th><th>Speed (rpm)</th><th>Torque (Nm)</th><th>Wear (min)</th><th>Prediction</th><th>Failure prob.</th><th>Note</th></tr></thead><tbody></tbody></table></div>
+  </div></div>
+</section>
+
+<footer class="footer"><span>Machina · Machine Failure Intelligence</span><span>Powered by Flask &amp; Apache Spark MLlib · Educational use only</span></footer>
+</main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

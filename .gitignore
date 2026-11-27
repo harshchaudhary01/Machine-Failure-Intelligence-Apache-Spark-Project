@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+artifacts/best_model/
+artifacts/metrics.json
+artifacts/predictions.db
+artifacts/predictions.corrupt
+metastore_db/
+spark-warehouse/

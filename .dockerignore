@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.git/
+artifacts/best_model/
+artifacts/metrics.json
+artifacts/predictions.db
+artifacts/predictions.corrupt
